@@ -65,6 +65,9 @@ export default async function AdminPage({ searchParams }: AdminProps) {
               <Link href="/academy/demo" className={styles.cardButton}>
                 Closing demo →
               </Link>
+              <Link href="/admin/prospection" className={styles.cardButton}>
+                Prospecting →
+              </Link>
             </div>
           </div>
         }

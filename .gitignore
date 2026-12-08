@@ -47,3 +47,6 @@ next-env.d.ts
 !.vscode/extensions.json
 .idea
 .env*
+
+# Recherche marketing (ICP), hors dépôt
+/marketing/

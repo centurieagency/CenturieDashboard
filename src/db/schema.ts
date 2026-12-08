@@ -166,3 +166,34 @@ export const onboardingBriefs = pgTable("onboarding_briefs", {
 
 export type User = typeof users.$inferSelect;
 export type NewUser = typeof users.$inferInsert;
+
+// ---------- Prospection ----------
+
+/** Contenu figé d'une page « review » envoyée à un prospect (données Instagram publiques au jour de l'envoi). */
+export type ProspectReviewData = {
+  username: string;
+  business: string;
+  city: string | null;
+  sector: "boutique" | "medspa" | "restaurant" | "realestate" | "fitness";
+  category: string | null;
+  followers: number;
+  posts: number;
+  /** Comptes plus gros du même métier, autour du prospect : les audiences qu'on viserait en premier. */
+  audiences: { username: string; name: string; followers: number; city: string | null; distanceKm: number | null }[];
+  preparedAt: string;
+};
+
+/**
+ * Pages « review » personnalisées de la prospection par email (/review/{code}).
+ * Pas d'email ni de donnée personnelle ici : le lien code → prospect reste dans l'outil d'envoi.
+ * Une visite n'est comptée qu'après quelques secondes de lecture réelle (les antivirus d'email ouvrent les liens).
+ */
+export const prospectReviews = pgTable("prospect_reviews", {
+  code: text("code").primaryKey(),
+  data: jsonb("data").$type<ProspectReviewData>().notNull(),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  firstViewedAt: timestamp("first_viewed_at", { withTimezone: true }),
+  lastViewedAt: timestamp("last_viewed_at", { withTimezone: true }),
+  viewCount: integer("view_count").notNull().default(0),
+  bookClickedAt: timestamp("book_clicked_at", { withTimezone: true }),
+});
