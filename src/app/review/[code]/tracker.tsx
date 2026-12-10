@@ -2,8 +2,13 @@
 
 import { useEffect } from "react";
 
-const send = (code: string, event: "view" | "book") =>
+/** Les visites en local (relecture, démos) ne comptent pas dans le suivi des prospects. */
+const isLocal = () => ["localhost", "127.0.0.1", "[::1]"].includes(location.hostname);
+
+const send = (code: string, event: "view" | "book") => {
+  if (isLocal()) return;
   navigator.sendBeacon?.(`/api/review/${code}`, new Blob([event], { type: "text/plain" }));
+};
 
 /** Compte une lecture seulement après 5 s d'affichage : les antivirus d'email qui ouvrent les liens ne restent pas. */
 export function ReviewTracker({ code }: { code: string }) {

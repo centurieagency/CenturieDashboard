@@ -19,9 +19,11 @@ export default async function PaySuccessPage({ searchParams }: PageProps) {
 
   return (
     <PayPage title="Welcome to Centurie Growth">
-      <p className={styles.cardText}>
-        Your payment went through and your subscription is active. A receipt has been sent to your email address.
-      </p>
+      {claim.status !== "invalid" && (
+        <p className={styles.cardText}>
+          Your payment went through and your subscription is active. A receipt has been sent to your email address.
+        </p>
+      )}
 
       {claim.status === "claimable" && (
         <>
@@ -57,7 +59,8 @@ export default async function PaySuccessPage({ searchParams }: PageProps) {
 
       {claim.status === "invalid" && (
         <p className={styles.cardText}>
-          Our team will contact you shortly to set up your client space and connect your Instagram account.
+          If you just subscribed, thank you: your receipt is on its way to your email address, and our team will contact you
+          shortly to set up your client space and connect your Instagram account.
         </p>
       )}
     </PayPage>
