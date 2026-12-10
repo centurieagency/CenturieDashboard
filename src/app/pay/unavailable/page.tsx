@@ -14,7 +14,7 @@ export default async function PayUnavailablePage({ searchParams }: PageProps) {
       <p className={styles.cardText}>
         {error
           ? "We couldn't open the payment page right now. Please try again in a moment."
-          : "Please ask your Centurie Growth contact for a new link, or contact us at centurie.agency@gmail.com."}
+          : "Please ask your Centurie Growth contact for a new link, or contact us at contact@centuriegrowth.com."}
       </p>
     </PayPage>
   );

@@ -11,7 +11,7 @@ import { env } from "@/lib/env";
  */
 
 const FROM = "Centurie Growth <hello@mail.centuriegrowth.com>";
-const REPLY_TO = "centurie.agency@gmail.com";
+const REPLY_TO = "contact@centuriegrowth.com";
 
 const resend = env.RESEND_API_KEY ? new Resend(env.RESEND_API_KEY) : null;
 
