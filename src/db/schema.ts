@@ -197,3 +197,22 @@ export const prospectReviews = pgTable("prospect_reviews", {
   viewCount: integer("view_count").notNull().default(0),
   bookClickedAt: timestamp("book_clicked_at", { withTimezone: true }),
 });
+
+// ---------- Audit Instagram gratuit (site vitrine) ----------
+
+/**
+ * Audits lancés depuis l'outil gratuit du site (www.centuriegrowth.com/free-instagram-audit).
+ * Sert de cache (24 h par compte), de limite anti-abus (par empreinte d'IP, jamais l'IP elle-même)
+ * et de liste des comptes qui ont testé l'outil. Données Instagram publiques uniquement.
+ */
+export const instagramAudits = pgTable("instagram_audits", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  username: text("username").notNull(),
+  ipHash: text("ip_hash").notNull(),
+  score: integer("score"),
+  result: jsonb("result"),
+  /** true si le résultat vient du cache (pas d'appel à l'API Instagram). */
+  cached: boolean("cached").notNull().default(false),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  bookClickedAt: timestamp("book_clicked_at", { withTimezone: true }),
+});

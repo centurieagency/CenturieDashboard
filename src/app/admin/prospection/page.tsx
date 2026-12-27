@@ -5,6 +5,7 @@ import styles from "@/app/academy/academy.module.css";
 import table from "@/app/admin/academy/table.module.css";
 import { SiteHeader } from "@/components/site-header";
 import { requireAdmin } from "@/lib/admin";
+import { listRecentAudits } from "@/lib/audit";
 import { listReviewActivity } from "@/lib/reviews";
 
 export const metadata: Metadata = { title: "Prospecting · Admin · Centurie Growth" };
@@ -16,6 +17,8 @@ export default async function AdminProspectingPage() {
   const session = await requireAdmin("/admin/prospection");
   const { ready, total, viewed } = await listReviewActivity();
   const booked = viewed.filter((v) => v.bookClickedAt).length;
+  // Table créée par la migration 0008 : tant qu'elle n'est pas appliquée, la section reste vide.
+  const audits = await listRecentAudits(100).catch(() => null);
 
   return (
     <div className={styles.page}>
@@ -76,6 +79,51 @@ export default async function AdminProspectingPage() {
                           Open page
                         </Link>
                       </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </section>
+
+        <section className={styles.card}>
+          <h2 className={styles.cardTitle}>Free Instagram audits</h2>
+          <p className={styles.cardText}>
+            Accounts audited with the free tool on the website (latest first). Public data only: we don&rsquo;t know who ran the
+            audit, only which account they checked.
+          </p>
+          {audits === null ? (
+            <p className={styles.cardText}>The audit table is not set up in the database yet.</p>
+          ) : audits.length === 0 ? (
+            <p className={styles.cardText}>Nobody yet.</p>
+          ) : (
+            <div className={table.scroll}>
+              <table className={table.table}>
+                <thead>
+                  <tr>
+                    <th>Account</th>
+                    <th>Followers</th>
+                    <th>Score</th>
+                    <th>Audits</th>
+                    <th>Last audit</th>
+                    <th>Book a call</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {audits.map((a) => (
+                    <tr key={a.username}>
+                      <td>
+                        <a href={`https://instagram.com/${a.username}`} target="_blank" rel="noopener">
+                          <b>@{a.username}</b>
+                        </a>
+                        {a.category ? <small>{a.category}</small> : null}
+                      </td>
+                      <td>{a.followers.toLocaleString("en-US")}</td>
+                      <td>{a.score ?? "–"}/100</td>
+                      <td>{a.runs}</td>
+                      <td className={table.muted}>{when.format(a.lastAt)}</td>
+                      <td>{a.booked ? <b>Clicked</b> : <span className={table.muted}>–</span>}</td>
                     </tr>
                   ))}
                 </tbody>
