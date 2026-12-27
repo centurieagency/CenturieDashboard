@@ -136,6 +136,19 @@ export default async function ReviewPage({ params }: PageProps) {
         </section>
 
         <section className={styles.card}>
+          <h2 className={styles.h2}>Is your profile ready for them?</h2>
+          <p className={styles.text}>
+            We bring the right people to your profile; your profile convinces them. Our free audit scores @{review.username} out of
+            100 and lists the quick fixes, in a few seconds.
+          </p>
+          <p className={styles.note}>
+            <a href={`https://www.centuriegrowth.com/free-instagram-audit?u=${encodeURIComponent(review.username)}`} target="_blank" rel="noopener">
+              <strong>See my free audit →</strong>
+            </a>
+          </p>
+        </section>
+
+        <section className={styles.card}>
           <h2 className={styles.h2}>What to expect, honestly</h2>
           <ul className={styles.honest}>
             <li>
