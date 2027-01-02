@@ -155,6 +155,13 @@ const STATES =
 const CTA = /\b(book|booking|appointments?|reserve|reservations?|order|shop|call|text|dm|visit|walk-?ins?|schedule|link below|tap|click|sign up|join|get your|free consult)\b|👇|⬇️|🔗/i;
 
 const pct = (n: number) => `${(n * 100).toFixed(n < 0.1 ? 1 : 0)}%`;
+/** Taux d'engagement : souvent sous 1 %, donc deux décimales. */
+const pctEng = (n: number) => `${(n * 100).toFixed(n < 0.01 ? 2 : 1)}%`;
+const median = (a: number[]) => {
+  const s = [...a].sort((x, y) => x - y);
+  const m = s.length >> 1;
+  return s.length % 2 ? s[m]! : (s[m - 1]! + s[m]!) / 2;
+};
 const fmt = (n: number) => new Intl.NumberFormat("en-US").format(Math.round(n));
 
 function check(id: string, label: string, max: number, points: number, detail: string, tip?: string): AuditCheck {
@@ -162,11 +169,15 @@ function check(id: string, label: string, max: number, points: number, detail: s
   return { id, label, max, points, status, detail, ...(status !== "good" && tip ? { tip } : {}) };
 }
 
-/** Seuils d'engagement selon la taille du compte : les petits comptes engagent naturellement plus. */
+/**
+ * Seuils d'engagement par taille, tirés de notre étude de 1 148 comptes locaux US (marketing/study/bands.mjs) :
+ * ok = quart le plus bas, mid = médiane, good = quart le plus haut. Mêmes valeurs que assets/tools.js sur le site.
+ */
 function engagementBands(followers: number) {
-  if (followers < 10_000) return { good: 0.03, ok: 0.01 };
-  if (followers < 100_000) return { good: 0.015, ok: 0.005 };
-  return { good: 0.01, ok: 0.003 };
+  if (followers < 1_000) return { ok: 0.0045, mid: 0.011, good: 0.022 };
+  if (followers < 5_000) return { ok: 0.002, mid: 0.005, good: 0.011 };
+  if (followers < 20_000) return { ok: 0.001, mid: 0.002, good: 0.0035 };
+  return { ok: 0.0007, mid: 0.0014, good: 0.0025 };
 }
 
 export function scoreAccount(u: RawUser, medias: RawMedia[], similar: SimilarAccount[], now = Date.now()): AuditResult {
@@ -229,7 +240,7 @@ export function scoreAccount(u: RawUser, medias: RawMedia[], similar: SimilarAcc
   const engSample = visibleLikes.length >= 3 ? visibleLikes : [];
   const engagementRate =
     followers > 0 && engSample.length
-      ? engSample.reduce((s, m) => s + (m.like_count ?? 0) + (m.comment_count ?? 0), 0) / engSample.length / followers
+      ? median(engSample.map((m) => (m.like_count ?? 0) + (m.comment_count ?? 0))) / followers
       : null;
   const bands = engagementBands(followers);
   const likesHidden = recent.length >= 3 && !engSample.length;
@@ -246,7 +257,7 @@ export function scoreAccount(u: RawUser, medias: RawMedia[], similar: SimilarAcc
         ? recent.length && !engSample.length
           ? "Like counts are hidden on most of your posts, so we couldn't measure it. We gave this a neutral score."
           : "Not enough recent posts to measure it."
-        : `On average, ${pct(engagementRate)} of your followers like or comment each post. For an account your size, ${pct(bands.good)}+ is strong.`,
+        : `A typical post gets likes and comments from ${pctEng(engagementRate)} of your followers. For local businesses your size, ${pctEng(bands.mid)} is typical and ${pctEng(bands.good)}+ is strong.`,
       "Reply to every comment, ask a question in your captions and post when your audience is online."),
     check("reels", "Reels", 5, reelShare === null ? 0 : reels.length >= 4 ? 5 : reels.length >= 2 ? 3 : 0,
       reelShare === null ? "No recent posts to check." : `${reels.length} of your last ${recent.length} posts are reels.`,
